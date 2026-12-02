@@ -1,4 +1,4 @@
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, downloadMediaMessage } from 'baileys';
+import makeWASocket, { useMultiFileAuthState, DisconnectReason, downloadMediaMessage, fetchLatestWaWebVersion } from 'baileys';
 import qrcode from 'qrcode-terminal';
 import pino from 'pino';
 import { processarMensagem } from './lib/bot.js';
@@ -364,7 +364,9 @@ function verificarEResponder(sock, jid) {
 async function iniciar() {
   const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
 
+  const { version } = await fetchLatestWaWebVersion({}).catch(() => ({}));
   const sock = makeWASocket({
+    ...(version ? { version } : {}),
     auth: state,
     logger: pino({ level: 'silent' }) // sem ruído do Baileys no console
   });
